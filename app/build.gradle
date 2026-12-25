@@ -1,0 +1,12 @@
+plugins { id "com.android.application" }
+android {
+    namespace "ir.treasure.island"
+    compileSdk 34
+    defaultConfig {
+        applicationId "ir.treasure.island"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+}
