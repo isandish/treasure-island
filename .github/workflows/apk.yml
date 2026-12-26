@@ -14,14 +14,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/cache@v4
         with:
-          name: treasure-island-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish APK as a release
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - run: gradle assembleDebug
+      - name: Publish APKs as a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk treasure-island.apk
-          gh release create "v1.0.${{ github.run_number }}" treasure-island.apk --title "Treasure Island 1.0.${{ github.run_number }}" --notes "Android APK" --latest
+          cp surena/build/outputs/apk/debug/surena-debug.apk surena.apk
+          gh release create "v1.0.${{ github.run_number }}" treasure-island.apk surena.apk --title "Games 1.0.${{ github.run_number }}" --notes "Android APKs: Surena and Treasure Island" --latest
