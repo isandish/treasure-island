@@ -40,6 +40,7 @@ button{font-family:inherit;border:0;color:#fff;cursor:pointer;touch-action:none}
 #sub{font-size:19px;font-weight:700;text-shadow:0 2px 6px #000}#screen.low{justify-content:space-between;padding:12px 0 24px;gap:6px;background:none}#screen.low h1{font-size:34px}#screen.low #icon{font-size:30px}#screen.low #sub{display:none}#screen.low #go{width:74px;height:74px;font-size:34px;margin-top:auto}
 #fade{position:fixed;inset:0;background:#fff6e0;opacity:0;pointer-events:none}
 #toast{position:fixed;top:30%;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 18px;border-radius:14px;background:#000a;font-weight:900;font-size:20px;pointer-events:none}
+#move{position:fixed;top:66%;left:14px;font-weight:900;font-size:22px;color:#ffd36b;text-shadow:0 2px 6px #000;pointer-events:none}
 #keys{font-size:13px;opacity:.85;direction:rtl;padding:0 16px;line-height:2}
 .en{display:block;direction:ltr;unicode-bidi:isolate;font-size:.62em;font-weight:700;letter-spacing:0;line-height:1.35;opacity:.92}
 #screen h1 .en{font-size:.36em;text-shadow:0 3px 0 #7a3b00,0 6px 16px #000}#sub .en{font-size:.74em;margin-bottom:6px}#toast .en{font-size:.72em;text-align:center}#toast{text-align:center}
@@ -59,6 +60,7 @@ button{font-family:inherit;border:0;color:#fff;cursor:pointer;touch-action:none}
   <div id="boss" class="bar" hidden>👑<i><b id="bhp"></b></i></div>
   <div id="joy"><div id="knob"></div></div>
   <div id="toast" hidden></div>
+  <div id="move" hidden></div>
   <button class="act" id="bAtk" aria-label="ضربه‌ی شمشیر">⚔️</button>
   <button class="act" id="bBow" aria-label="تیر و کمان">🏹</button>
   <button class="act" id="bRoll" aria-label="غلت زدن">💨</button>
@@ -224,6 +226,12 @@ function buildFlag(){
 function buildProps(){
   makeFlag();buildFlag();
   M.scabbard=mesh(()=>{box(0,0,.55,.11,.05,.9,0x5a2418);for(const z of[.14,.55,.94])box(0,0,z,.125,.062,.05,0xe8b94a,MT);tri([-.055,0,1],[0,0,1.12],[.055,0,1],hex(0xe8b94a),MT);cyl([0,0,-.08],[0,0,.1],.033,.033,8,0x3a2414);box(0,0,.11,.24,.06,.05,0xe8b94a,MT);ball(0,0,-.1,.05,.05,.05,0xe8b94a,MT)});
+  /* سپر گرد ایرانی: گل دوازده‌پر هخامنشی، حلقه‌ی لاجوردی و دندانه‌ی فیروزه‌ای */
+  M.aspis=mesh(()=>{const G=0xe8b94a,lapis=0x1c3f8f,turq=0x22b5b0,red=0xa52a1f,at=(a,r,z)=>[Math.sin(a)*r,Math.cos(a)*r,z],disc=(z0,z1,r,c,g)=>cyl([0,0,z0],[0,0,z1],r,r,36,c,g);
+    disc(-.03,.012,.39,G,MT);disc(.012,.022,.345,lapis,.12);disc(.022,.03,.235,G,MT);disc(.03,.038,.215,red,.1);
+    for(let i=0;i<24;i++){const a=i/24*6.283;tri(at(a-.11,.245,.034),at(a,.318,.034),at(a+.11,.245,.034),hex(turq),.2);ball(...at(a,.368,.016),.019,.019,.016,i%2?G:0xfff0c0,MT,0,8);ball(...at(a+.131,.315,.028),.014,.014,.012,G,MT,0,6)}
+    for(let i=0;i<12;i++){const a=i/12*6.283;quad(at(a,.04,.046),at(a-.2,.13,.046),at(a,.205,.046),at(a+.2,.13,.046),hex(G),MT);quad(at(a,.07,.049),at(a-.07,.125,.049),at(a,.175,.049),at(a+.07,.125,.049),hex(0xfff3cc),.15)}
+    disc(.03,.058,.064,G,MT);ball(0,0,.062,.04,.04,.03,turq,.35,0,12);disc(-.06,-.03,.3,0x5a3820,0)});
   M.sword=mesh(()=>{cyl([0,-.02,0],[0,-.02,.18],.032,.032,8,0x3a2414);ball(0,-.02,-.02,.055,.055,.055,0xe8b94a,.2);box(0,-.02,.2,.28,.06,.05,0xe8b94a);box(0,-.02,.72,.085,.022,1,0xd8dee8,MT);box(0,-.02,.7,.018,.032,.9,0x8a929e,MT);tri([-.043,-.02,1.22],[0,-.02,1.4],[.043,-.02,1.22],hex(0xd8dee8),MT)});
   M.gladius=mesh(()=>{cyl([0,0,0],[0,0,.14],.03,.03,8,0x3a2414);box(0,0,.16,.18,.07,.05,0xc4a04a);box(0,0,.48,.11,.025,.6,0xc8ccd4,MT);tri([-.055,0,.78],[0,0,.92],[.055,0,.78],hex(0xc8ccd4),MT);ball(0,0,-.02,.05,.05,.05,0xc4a04a,MT)});
   M.javelin=mesh(()=>{cyl([0,0,-.7],[0,0,.7],.028,.028,8,0x6b4526);cyl([0,0,.7],[0,0,1.15],.018,.018,8,0x8a8f96);cyl([0,0,1.15],[0,0,1.35],.05,0,6,0xc8ccd4)});
@@ -322,11 +330,14 @@ function showMenu(){const max=unlocked();let sel=max;$('screen').classList.remov
   STAGES.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=(i>max?'🔒':[...s.icon][0]+(s.icon.startsWith('🏜')||s.icon.startsWith('🏛')||s.icon.startsWith('⛰')||s.icon.startsWith('❄')||s.icon.startsWith('🌪')||s.icon.startsWith('🌧')?'\uFE0F':''))+'<br>'+fa(i+1);b.disabled=i>max;b.setAttribute('aria-label',s.name);b.className=i===sel?'sel':'';
     b.onclick=()=>{sel=i;loadStage(i);[...c.children].forEach((x,j)=>x.className=j===i?'sel':'')};c.appendChild(b)})}
 
-const busy=a=>['atk','roll','spin','hurt','shoot','dead'].includes(a.state);
+const busy=a=>['atk','kick','roll','spin','hurt','shoot','dead'].includes(a.state);
 const set=(a,s)=>{a.state=s;a.t=0;a.hit=false};
 function nearest(range){let b=null,bd=range;for(const f of foes){if(f.state==='dead')continue;const d=Math.hypot(f.x-hero.x,f.z-hero.z);if(d<bd){bd=d;b=f}}return b}
 const aimAt=(a,b)=>a.face=Math.atan2(b.x-a.x,b.z-a.z);
-function doAttack(){if(mode!=='play')return;taught.atk=1;if(hero.state==='atk'){if(hero.t>.12)hero.queued=1;return}if(busy(hero))return;const f=nearest(5);if(f)aimAt(hero,f);hero.combo=0;set(hero,'atk');SFX.swish(0)}
+function doAttack(){if(mode!=='play')return;taught.atk=1;if(hero.state==='atk'){if(hero.t>.12)hero.queued=1;return}if(hero.state==='roll'){hero.kickNext=1;return}if(busy(hero))return;
+  if(time-(hero.rolled??-9)<.3)return doKick();const f=nearest(5);if(f)aimAt(hero,f);strike(0)}
+/* لگد پرنده: غلت و بلافاصله ضربه */
+function doKick(){hero.kickNext=0;hero.rolled=-9;const f=nearest(9);if(f)aimAt(hero,f);set(hero,'kick');hero.kicked=new Set();hero.inv=Math.max(hero.inv,.5);moveName('لگد پرنده|Flying Kick');SFX.swish(2);voice(180,240,.3,.2)}
 function doBow(){if(mode!=='play'||busy(hero)||hero.bowCd>0)return;const f=nearest(30);if(f)aimAt(hero,f);set(hero,'shoot');hero.bowCd=.9}
 function doRoll(){if(mode!=='play'||hero.state==='dead'||hero.state==='roll'||hero.state==='spin')return;const v=input();if(Math.hypot(...v)>.2)hero.face=Math.atan2(v[0],v[1]);set(hero,'roll');hero.inv=.45;SFX.roll()}
 function doSpin(){if(mode!=='play'||hero.rage<100||hero.state==='dead')return;hero.rage=0;hero.inv=1.1;set(hero,'spin');shake=.5;SFX.swish(2);SFX.swish(1);voice(150,230,.7,.24);noise(600,1,.35,{to:2600,attack:.3})}
@@ -344,6 +355,8 @@ function hurtFoe(f,dmg,heavy,fromX,fromZ){
 }
 function hurtHero(dmg,from){
   if(hero.inv>0||hero.state==='dead'||mode!=='play')return;
+  // ضربه‌ی روبه‌رو در حالت ایستاده به سپر می‌خورد
+  if(hero.state==='idle'&&from&&(from.size||from.sp)&&Math.abs(angDiff(Math.atan2(from.x-hero.x,from.z-hero.z),hero.face))<1){dmg*=.6;SFX.clang(0);burst(hero.x+Math.sin(hero.face)*.6,1.2,hero.z+Math.cos(hero.face)*.6,7,'emberp',4)}
   hero.hp-=dmg*P.armor*(1.1+stage*.08);hero.flash=.15;hero.inv=.5;shake=.3;burst(hero.x,1.3,hero.z,6);SFX.hit(0);if(hero.hp<=0)SFX.die(0,1.05);else SFX.grunt(0,1.05);
   if(hero.hp<=0){hero.hp=0;set(hero,'dead')}else if(hero.state!=='atk'&&dmg>12)set(hero,'hurt');
 }
@@ -352,21 +365,32 @@ function input(){
   const l=Math.max(1,Math.hypot(x,z)),C=Math.cos(camYaw),S=Math.sin(camYaw);return[(x*C+z*S)/l,(-x*S+z*C)/l];
 }
 function keepIn(a){for(const[sx,sz,r]of solids){const dx=a.x-sx,dz=a.z-sz,d=Math.hypot(dx,dz),m=r+.45*a.size;if(d<m&&d>.001){a.x=sx+dx/d*m;a.z=sz+dz/d*m}}const d=Math.hypot(a.x,a.z);if(d>ARENA){a.x*=ARENA/d;a.z*=ARENA/d}}
-const HITS=[{dur:.42,at:.18,dmg:17},{dur:.4,at:.17,dmg:19},{dur:.62,at:.3,dmg:34}];
+const HITS=[{dur:.42,at:.18,dmg:17},{dur:.4,at:.17,dmg:19},{dur:.48,at:.22,dmg:18,bash:1,name:'ضربه‌ی سپر|Shield Bash'},
+  {dur:.52,at:.27,dmg:24,whirl:1,name:'تیغ گردان|Whirling Blade'},{dur:.8,at:.52,dmg:38,leap:1,name:'پرش شیر|Lion Leap'}];
+const FINAL=HITS.length-1;
+let moveT;function moveName(m){bi($('move'),m);$('move').hidden=false;clearTimeout(moveT);moveT=setTimeout(()=>$('move').hidden=true,900)}
+function strike(n){const a=HITS[n];hero.combo=n;set(hero,'atk');if(a.name)moveName(a.name);SFX.swish(Math.min(n,2));if(a.leap){hero.inv=Math.max(hero.inv,.6);voice(170,260,.45,.2)}}
 function updateHero(dt){
   const h=hero;h.t+=dt;h.inv-=dt;h.bowCd-=dt;h.flash-=dt;h.move=0;
   if(h.state==='dead'){if(h.t>1.8)screen('🛡️ 💔','دوباره|Try again','↻',()=>begin(stage,wave));return}
   const v=input(),l=Math.hypot(...v);
   if(h.state==='idle'&&l>.12){h.face+=angDiff(Math.atan2(v[0],v[1]),h.face)*Math.min(1,dt*14);h.x+=v[0]*P.speed*dt;h.z+=v[1]*P.speed*dt;h.walk+=dt*11*l;h.move=l;taught.move=1;if(Math.random()<dt*9)burst(h.x,.1,h.z,1,'dust',1)}
-  if(h.state==='atk'){const a=HITS[h.combo];
-    if(h.t<a.at){h.x+=Math.sin(h.face)*3.5*dt;h.z+=Math.cos(h.face)*3.5*dt}
-    if(!h.hit&&h.t>=a.at){h.hit=true;for(const f of foes){const d=Math.hypot(f.x-h.x,f.z-h.z);if(d<2.6+P.reach+(P.mace?.4:0)+f.size*.5&&Math.abs(angDiff(Math.atan2(f.x-h.x,f.z-h.z),h.face))<(h.combo===2?1.7:1.25)){hurtFoe(f,a.dmg*P.dmg*(P.mace?1.35:1),h.combo===2,h.x,h.z);if(P.fire)burst(f.x,1.2,f.z,5,'emberp',4)}}
-      if(h.combo===2&&P.mace){shake=.5;burst(h.x+Math.sin(h.face)*2,.2,h.z+Math.cos(h.face)*2,30,'dust',10);noise(120,.5,.7);for(const f of foes)if(Math.hypot(f.x-h.x-Math.sin(h.face)*2,f.z-h.z-Math.cos(h.face)*2)<3.6)hurtFoe(f,30*P.dmg,true,h.x,h.z)}
-      if(h.combo===2&&P.light)for(const k of[-.22,0,.22])shots.push({mine:1,wave:1,x:h.x,z:h.z,y:1.2,a:h.face+k,sp:24,t:0})}
-    if(h.t>=a.dur*.8&&h.queued&&h.combo<2){h.combo++;h.queued=0;const f=nearest(5);if(f)aimAt(h,f);set(h,'atk');SFX.swish(h.combo)}
+  if(h.state==='atk'){const n=h.combo,a=HITS[n];
+    if(h.t<a.at){const sp=a.leap?5:a.bash?6:3.5;h.x+=Math.sin(h.face)*sp*dt;h.z+=Math.cos(h.face)*sp*dt}
+    if(!h.hit&&h.t>=a.at){h.hit=true;const big=!!(a.bash||a.whirl||a.leap);
+      for(const f of foes){const d=Math.hypot(f.x-h.x,f.z-h.z),arc=a.whirl||a.leap?4:1.25;if(d<2.6+P.reach+(a.leap?.6:0)+(P.mace?.4:0)+f.size*.5&&Math.abs(angDiff(Math.atan2(f.x-h.x,f.z-h.z),h.face))<arc){hurtFoe(f,a.dmg*P.dmg*(P.mace?1.35:1),big,h.x,h.z);if(P.fire)burst(f.x,1.2,f.z,5,'emberp',4)
+        if(a.bash&&f.state!=='dead'&&f.kind!=='boss'){f.x+=Math.sin(h.face)*1.3;f.z+=Math.cos(h.face)*1.3;f.cd=1.6}}}
+      if(a.bash){SFX.clang(0);noise(160,.25,.5);shake=Math.max(shake,.25)}
+      if(a.leap){shake=.5;noise(120,.5,.7);burst(h.x,.2,h.z,34,'dust',11)}
+      if(n===FINAL&&P.mace){for(const f of foes)if(Math.hypot(f.x-h.x-Math.sin(h.face)*2,f.z-h.z-Math.cos(h.face)*2)<3.6)hurtFoe(f,30*P.dmg,true,h.x,h.z)}
+      if(n===FINAL&&P.light)for(const k of[-.22,0,.22])shots.push({mine:1,wave:1,x:h.x,z:h.z,y:1.2,a:h.face+k,sp:24,t:0})}
+    if(h.t>=a.dur*.8&&h.queued&&n<FINAL){h.queued=0;const f=nearest(5);if(f)aimAt(h,f);strike(n+1)}
     else if(h.t>=a.dur){h.queued=0;set(h,'idle')}}
+  else if(h.state==='kick'){if(h.t<.36){h.x+=Math.sin(h.face)*13*dt;h.z+=Math.cos(h.face)*13*dt;
+      for(const f of foes)if(!h.kicked.has(f)&&f.state!=='dead'&&Math.hypot(f.x-h.x,f.z-h.z)<1.5+f.size*.5){h.kicked.add(f);hurtFoe(f,26*P.dmg,true,h.x,h.z);if(f.kind!=='boss'){f.x+=Math.sin(h.face)*1.5;f.z+=Math.cos(h.face)*1.5}}}
+    if(h.t>.55)set(h,'idle')}
   else if(h.state==='shoot'){if(!h.hit&&h.t>.2){h.hit=true;for(let i=0;i<P.arrows;i++)shots.push({mine:1,x:h.x+Math.sin(h.face)*.8,z:h.z+Math.cos(h.face)*.8,y:1.45,a:h.face+(i-(P.arrows-1)/2)*.13,sp:34,t:0});SFX.bow()}if(h.t>.4)set(h,'idle')}
-  else if(h.state==='roll'){h.x+=Math.sin(h.face)*12*dt;h.z+=Math.cos(h.face)*12*dt;if(h.t>.42)set(h,'idle')}
+  else if(h.state==='roll'){h.x+=Math.sin(h.face)*12*dt;h.z+=Math.cos(h.face)*12*dt;if(h.t>.42){set(h,'idle');h.rolled=time;if(h.kickNext)doKick()}}
   else if(h.state==='spin'){h.x+=v[0]*4*dt;h.z+=v[1]*4*dt;const n=Math.floor(h.t/.25);if(n!==h.spins){h.spins=n;SFX.swish(1);for(const f of foes)if(Math.hypot(f.x-h.x,f.z-h.z)<P.spin)hurtFoe(f,28*P.dmg,true,h.x,h.z);burst(h.x,.2,h.z,14,'dust',8)}if(h.t>1){h.spins=-1;set(h,'idle')}}
   else if(h.state==='hurt'&&h.t>.25)set(h,'idle');
   keepIn(h);
@@ -433,10 +457,17 @@ function poseOf(a){
   if(foe){p.laX=-.5;p.leX=-1;p.laZ=.1}                      // سپر رو به جلو
   if(a.move){p.rlX=-s*.75;p.llX=s*.75;p.rkX=Math.max(0,c)*1.1+.1;p.lkX=Math.max(0,-c)*1.1+.1;p.b=foe?.12:.22;p.y=Math.abs(c)*.07;p.raX=s*.6;if(!foe)p.laX=-s*.6;p.tw=s*.1}
   else{const br=Math.sin(time*2+a.x);p.y=br*.012;p.b+=br*.015;p.rlX=-.18;p.llX=.16;p.rkX=.22;p.lkX=.12;if(!foe){p.raX=-.25;p.reX=-.8}}
+  if(!foe){p.laX=a.move?-.35-s*.25:-.4;p.leX=-1.2;p.laZ=.22}
   const t=a.t,stance={rlX:-.6,rkX:.5,llX:.45,lkX:.35,y:-.08};
   if(a.state==='atk'&&!foe){const d=HITS[a.combo].dur,h=HITS[a.combo].at;
-    const C=[[[{raX:-2.2,raZ:-1.1,reX:-.7,tw:-.8,b:0}],[{raX:-1.1,raZ:.5,reX:-.15,tw:.85,b:.3}]],[[{raX:-1.4,raZ:.7,reX:-1.2,tw:.8}],[{raX:-1.5,raZ:-1.3,reX:-.1,tw:-.8,b:.22}]],[[{raX:-3.1,raZ:-.2,reX:-1.1,laX:-2.6,leX:-1,b:-.25,y:.25}],[{raX:-.55,raZ:0,reX:-.1,laX:-.5,b:.65,y:-.25}]]][a.combo];
-    Object.assign(p,keyed(t,[[0,p],[h*.75,{...p,...stance,...C[0][0]}],[h+.05,{...p,...stance,...C[1][0]}],[d*.8,{...p,...stance,...C[1][0]}],[d,p]]))}
+    const C=[[[{raX:-2.2,raZ:-1.1,reX:-.7,tw:-.8,b:0}],[{raX:-1.1,raZ:.5,reX:-.15,tw:.85,b:.3}]],[[{raX:-1.4,raZ:.7,reX:-1.2,tw:.8}],[{raX:-1.5,raZ:-1.3,reX:-.1,tw:-.8,b:.22}]],[[{raX:-.6,reX:-1.6,laX:-.5,leX:-2,tw:.7,b:.05}],[{raX:-.3,reX:-1.2,laX:-1.55,laZ:0,leX:-.15,tw:-.45,b:.4}]],
+      [[{raX:-1.5,raZ:-1.5,reX:-.1,laZ:1,tw:-.6}],[{raX:-1.45,raZ:-1.55,reX:0,laZ:1.3,tw:.3,b:.15}]],
+      [[{raX:-3.1,raZ:-.2,reX:-1.1,laX:-2.4,leX:-1,b:-.25}],[{raX:-.55,raZ:0,reX:-.1,laX:-.5,b:.65,y:-.25}]]][a.combo];
+    Object.assign(p,keyed(t,[[0,p],[h*.75,{...p,...stance,...C[0][0]}],[h+.05,{...p,...stance,...C[1][0]}],[d*.8,{...p,...stance,...C[1][0]}],[d,p]]))
+    const m=HITS[a.combo];
+    if(m.whirl){p.spin=ease(t/(d*.75))*6.283;p.y=Math.sin(clamp(t/(d*.75),0,1)*Math.PI)*.55}
+    if(m.leap){const k=clamp(t/h,0,1);p.y=Math.sin(k*Math.PI)*2.1-(t>h?.2:0);p.roll=ease(k/.85)*6.283;if(k<.8)Object.assign(p,{rlX:-1.5,llX:-1.3,rkX:1.9,lkX:1.9})}}
+  else if(a.state==='kick'){const k=clamp(t/.45,0,1);Object.assign(p,t<.42?{y:Math.sin(k*Math.PI)*1,b:-.5,tw:-.3,rlX:-1.6,rkX:0,llX:.4,lkX:1.9,raX:.7,raZ:-1,reX:-.6,laX:-1,leX:-1.6}:{...stance,y:-.2,b:.3})}
   else if(a.state==='atk'){const w=STATS[a.kind].wind*(a.rage?.7:1),thr=a.kind==='pilum';
     Object.assign(p,keyed(t,[[0,p],[w*.8,{...p,...stance,raX:thr?-3:-2.7,raZ:-.45,reX:-1,tw:-.6,b:-.12}],[w+.06,{...p,...stance,raX:-1.15,raZ:.15,reX:-.05,tw:.55,b:.35}],[w+.45,p]]))}
   else if(a.state==='shoot'){Object.assign(p,{laX:-1.57,laZ:0,leX:0,raX:-1.5,raZ:t<.2?.15:-.5,reX:t<.2?-2.2*ease(t/.18):-1,tw:-.25,...stance})}
@@ -464,7 +495,8 @@ function charParts(a,out){
     const up=chain(torso,Tr(side*.4,.6,0),RZ(aZ),RX(aX));add(m.uarm,up);const fa=chain(up,Tr(0,-.36,0),RX(eX));add(m.farm,fa);
     const hand=chain(fa,Tr(0,-.38,0));
     if(a.kind==='surena'&&a.state==='dance'){if(side<0){const x=hand[12],y=hand[13],z=hand[14],sway=Math.sin(time*2.75)*.14,pm=chain(Tr(x,y,z),RZ(sway));add(M.pole,pm);add(M.flag,chain(pm,Tr(.02,.55,0)))}else add(M.kerchief,chain(hand,RZ(Math.sin(time*11)*.7)))}
-    else if(a.kind==='surena'){if(side<0&&a.state!=='shoot')add(weapon(),chain(hand,RX(.65)));if(side>0&&a.state==='shoot')add(M.bow,chain(hand,RX(1.57)))}
+    else if(a.kind==='surena'){if(side<0&&a.state!=='shoot')add(weapon(),chain(hand,RX(.65)));if(side>0){if(a.state==='shoot'){add(M.bow,chain(hand,RX(1.57)));add(M.aspis,chain(torso,Tr(0,.3,-.52),RY(Math.PI)))}
+      else add(M.aspis,chain(fa,Tr(.06,-.22,.2),RX(-aX-eX-p.b),RY(.25)))}}
     else if(side<0){if(a.kind==='pilum'){if(!(a.state==='atk'&&a.hit))add(M.javelin,chain(hand,RX(a.state==='atk'?1.55-aX*.9:.35-aX-eX)))}else add(M.gladius,chain(hand,RX(.7)))}
     else if(a.kind!=='pilum')add(M.shield,chain(fa,Tr(0,-.24,.16),RX(-aX-eX-p.b)));
   }
@@ -503,7 +535,8 @@ function draw(dt){
     for(const f of foes){if(f.state==='atk'&&f.windup)glow.push([M.warn,flat(f.x,.09,f.z,(.5+f.t)*f.size),0]);
       if(f.state==='charge'&&f.t<.85)for(let i=2;i<22;i+=2.2)glow.push([M.warn,flat(f.x+Math.sin(f.face)*i,.09,f.z+Math.cos(f.face)*i,1),0]);
       if(f.state==='slam'&&f.t<1.1){glow.push([M.warn,flat(f.x,.09,f.z,7),0]);glow.push([M.warn,flat(f.x,.1,f.z,7*f.t/1.1),0])}}}
-  if(hero.state==='atk'&&Math.abs(hero.t-HITS[hero.combo].at)<.09)glow.push([M.trail,chain(Tr(hero.x,1.3,hero.z),RY(hero.face),RZ([.35,-.35,0][hero.combo]),hero.combo===2?RZ(1.57):Tr(0,0,0)),0]);
+  if(hero.state==='atk'&&Math.abs(hero.t-HITS[hero.combo].at)<.09)glow.push([M.trail,chain(Tr(hero.x,1.3,hero.z),RY(hero.face),RZ([.35,-.35,0,0,0][hero.combo]),hero.combo===FINAL?RZ(1.57):Tr(0,0,0),Tr(0,0,0,1)),0]);
+  if(hero.state==='atk'&&hero.combo===3&&hero.t<.4)for(let i=0;i<2;i++)glow.push([M.trail,chain(Tr(hero.x,1.1+hero.pose.y+i*.14,hero.z),RY(hero.face+hero.pose.spin+i*3.1),Tr(0,0,0,.85)),0]);
   if(hero.state==='spin')for(let i=0;i<3;i++)glow.push([M.trail,chain(Tr(hero.x,.8+i*.4,hero.z),RY(hero.t*22+i*2.1),Tr(0,0,0,1.5)),0]);
 
   const I=Tr(0,0,0);
