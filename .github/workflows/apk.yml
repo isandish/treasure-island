@@ -19,10 +19,23 @@ jobs:
           path: ~/.android/debug.keystore
           key: debug-keystore-v1
       - run: gradle assembleDebug
+      - name: Build signed Surena release (only when the key secrets exist)
+        env:
+          KS_B64: ${{ secrets.SURENA_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.SURENA_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then echo "No signing secrets yet, skipping"; exit 0; fi
+          export KS_FILE="$RUNNER_TEMP/surena.p12"
+          echo "$KS_B64" | tr -d '[:space:]' | base64 -d > "$KS_FILE"
+          gradle :surena:assembleRelease
+          rm -f "$KS_FILE"
+          cp surena/build/outputs/apk/release/surena-release.apk surena-bazaar.apk
       - name: Publish APKs as a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk treasure-island.apk
           cp surena/build/outputs/apk/debug/surena-debug.apk surena.apk
-          gh release create "v1.0.${{ github.run_number }}" treasure-island.apk surena.apk --title "Games 1.0.${{ github.run_number }}" --notes "Android APKs: Surena and Treasure Island" --latest
+          files="treasure-island.apk surena.apk"
+          if [ -f surena-bazaar.apk ]; then files="$files surena-bazaar.apk"; fi
+          gh release create "v1.0.${{ github.run_number }}" $files --title "Games 1.0.${{ github.run_number }}" --notes "Android APKs: Surena and Treasure Island" --latest
