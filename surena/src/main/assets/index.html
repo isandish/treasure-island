@@ -56,6 +56,8 @@ button{font-family:inherit;border:0;color:#fff;cursor:pointer;touch-action:none}
 .mail{direction:ltr;user-select:text;-webkit-user-select:text;color:#7fd4ff;font-size:18px;margin-top:4px}
 .ok{margin-top:6px;width:100%;padding:10px;border-radius:14px;background:linear-gradient(#ffd56a,#e08a10);color:#3a1d00;font-size:18px;font-weight:900}.ok .en{font-size:12px}
 @media (max-height:760px){#screen{gap:11px}#screen h1{font-size:54px}#icon{font-size:40px}#go{width:92px;height:92px;font-size:42px}#keys{display:none}}
+#panel.peek{background:none}#panel.peek .card{background:none;border-color:transparent}#panel.peek .card>*{visibility:hidden}
+#panel.peek #rLight{visibility:visible;background:#000b;border-radius:14px;padding:8px 12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 @media (pointer:coarse){#keys{display:none}}
 </style>
@@ -275,7 +277,7 @@ function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER
 const COMMON=`uniform vec3 skyTop,skyHor,sunDir,sunCol;
 vec3 skyCol(vec3 d){vec3 c=mix(skyHor,skyTop,pow(clamp(d.y*2.4,0.,1.),.6));float s=max(dot(d,sunDir),0.);return c+sunCol*.45*(pow(s,500.)*2.+pow(s,8.)*.2);}
 uniform float bright;
-vec3 tone(vec3 c){c*=bright;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
+vec3 tone(vec3 c){c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));return bright<1.?c*bright:1.-pow(1.-c,vec3(1.+(bright-1.)*2.5));}
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),k=fract(p);k=k*k*(3.-2.*k);return mix(mix(h1(i),h1(i+vec2(1,0)),k.x),mix(h1(i+vec2(0,1)),h1(i+1.),k.x),k.y);}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`;
 let main,shadow,sky,world,shadowTex,fbo,skyVao,SS=2048;
 function initGL(){
@@ -343,16 +345,19 @@ const unlock=n=>{try{if(n>unlocked())localStorage.setItem('surena-stage',n)}catc
 function begin(st,w=0){audio();applySet();ending=null;helmFly=null;$('fade').style.opacity=0;$('screen').classList.remove('low');loadStage(st);hero=newHero();hero.rage=w===2?50:0;camYaw=0;fx=[];waveT=0;startWave(w);mode='play';$('screen').hidden=true;$('hud').hidden=false}
 function screen(icon,title,btn,fn,sub=''){mode='ui';keys={};joy=[0,0];$('knob').style.transform='';$('icon').textContent=icon;bi($('title'),title);bi($('sub'),sub);$('chips').hidden=true;$('extra').innerHTML='';$('go').textContent=btn;$('go').onclick=fn;$('screen').hidden=false;$('keys').hidden=!title.startsWith('سورنا')&&title!=='⏸'}
 function mini(icon,label,fn){const b=document.createElement('button');b.className='mini';b.textContent=icon;const d=document.createElement('div');bi(d,label);b.appendChild(d);b.onclick=()=>{audio();applySet();fn()};$('extra').appendChild(b)}
-function panel(html){$('card').innerHTML=html+'<button class="ok" id="ok">باشه<span class="en">OK</span></button>';$('panel').hidden=false;$('ok').onclick=()=>$('panel').hidden=true}
+function panel(html){$('card').innerHTML=html+'<button class="ok" id="ok">باشه<span class="en">OK</span></button>';$('panel').hidden=false;$('ok').onclick=()=>{peek(false);$('panel').hidden=true}}
 const two=(f,e)=>f+'<span class="en">'+e+'</span>';
+/* هنگام تنظیم نور، پنجره کنار می‌رود تا خود تصویر دیده شود */
+function peek(on){$('panel').classList.toggle('peek',on);$('screen').style.visibility=on?'hidden':''}
 function openSettings(){
   panel('<h2>'+two('تنظیمات','Settings')+'</h2><div class="row">'+two('صدا','Sound')+'<div class="seg" id="sSound"><button>🔊 روشن</button><button>🔇 خاموش</button></div></div>'+
     '<div class="row">'+two('بلندی صدا','Volume')+'<input id="sVol" type="range" min="0" max="100" aria-label="بلندی صدا"></div>'+
-    '<div class="row">'+two('نور تصویر','Brightness')+'<input id="sLight" type="range" min="60" max="160" aria-label="نور تصویر"></div>'+
+    '<div class="row" id="rLight">'+two('نور تصویر','Brightness')+'<input id="sLight" type="range" min="40" max="180" aria-label="نور تصویر"></div>'+
     '<div class="row">'+two('کیفیت گرافیک','Graphics quality')+'<div class="seg" id="sHigh"><button>زیاد · High</button><button>کم · Low</button></div></div>');
   const seg=(id,key)=>{const bs=[...$(id).children],show=()=>bs.forEach((b,i)=>b.className=(i===0)===!!SET[key]?'sel':'');bs.forEach((b,i)=>b.onclick=()=>{SET[key]=i?0:1;show();applySet()});show()};
   seg('sSound','sound');seg('sHigh','high');
-  for(const[id,key]of[['sVol','vol'],['sLight','light']]){$(id).value=SET[key];$(id).oninput=()=>{SET[key]=+$(id).value;applySet()}}
+  for(const[id,key]of[['sVol','vol'],['sLight','light']]){$(id).value=SET[key];$(id).oninput=()=>{SET[key]=+$(id).value;applySet();if(key==='light')peek(true)}}
+  for(const ev of['onchange','onpointerup','onpointercancel','onblur'])$('sLight')[ev]=()=>peek(false);
 }
 function openAbout(){panel('<h2>'+two('درباره‌ی ما','About us')+'</h2><div class="row">'+two('سازنده: محمد باقر ابوترابی','Developer: Mohammad Bagher Abutorabi')+'</div><div class="row">'+two('ایمیل','Email')+'<div class="mail">isandishh@gmail.com</div></div>')}
 function newGame(){showMenu();loadStage(0);intro(0)}
