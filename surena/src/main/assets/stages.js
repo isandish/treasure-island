@@ -147,7 +147,7 @@ function updateEnding(dt){
     $('fade').style.opacity=clamp(1-(e.t-6.2)/1.2,0,1);h.t+=dt;b.t=Math.max(b.t,1);
     danceMusic(dt);
     if(Math.random()<dt*14)fx.push({part:['petalR','petalG','bit'][Math.random()*3|0],x:(Math.random()-.5)*14,y:8,z:(Math.random()-.5)*8+2,vx:(Math.random()-.5),vy:-1.5,vz:0,life:5,g:0});
-    if(e.t>16&&!e.done){e.done=true;screen('👑 ⭐⭐⭐','پیروزی ایران|Victory of Iran','↻',()=>{ending=null;$('fade').style.opacity=0;showMenu()});mode='ending';$('screen').classList.add('low')}
+    if(e.t>16&&!e.done){e.done=true;screen('👑 ⭐⭐⭐','پیروزی ایران|Victory of Iran','🏠',()=>{ending=null;$('fade').style.opacity=0;showMenu()});mini('⚔️','بازی جدید|New game',()=>{$('fade').style.opacity=0;newGame()});mode='ending';$('screen').classList.add('low')}
   }
 }
 function toPalace(){
