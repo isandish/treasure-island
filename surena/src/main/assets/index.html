@@ -41,6 +41,9 @@ button{font-family:inherit;border:0;color:#fff;cursor:pointer;touch-action:none}
 #fade{position:fixed;inset:0;background:#fff6e0;opacity:0;pointer-events:none}
 #toast{position:fixed;top:30%;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 18px;border-radius:14px;background:#000a;font-weight:900;font-size:20px;pointer-events:none}
 #keys{font-size:13px;opacity:.85;direction:rtl;padding:0 16px;line-height:2}
+.en{display:block;direction:ltr;unicode-bidi:isolate;font-size:.62em;font-weight:700;letter-spacing:0;line-height:1.35;opacity:.92}
+#screen h1 .en{font-size:.36em;text-shadow:0 3px 0 #7a3b00,0 6px 16px #000}#sub .en{font-size:.74em;margin-bottom:6px}#toast .en{font-size:.72em;text-align:center}#toast{text-align:center}
+#screen.low h1 .en{font-size:.56em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 @media (pointer:coarse){#keys{display:none}}
 </style>
@@ -65,11 +68,11 @@ button{font-family:inherit;border:0;color:#fff;cursor:pointer;touch-action:none}
 <div id="fade"></div>
 <div id="screen">
   <div id="icon">🏹 ⚔️ 🛡️</div>
-  <h1 id="title">سورنا</h1>
+  <h1 id="title">سورنا<span class="en">Surena</span></h1>
   <div id="sub"></div>
   <div id="chips"></div>
   <button id="go" aria-label="شروع">▶</button>
-  <div id="keys">کامپیوتر: WASD حرکت · J یا کلیک: شمشیر · K: کمان · Space: غلت · L: ضربه‌ی ویژه</div>
+  <div id="keys">کامپیوتر: WASD حرکت · J یا کلیک: شمشیر · K: کمان · Space: غلت · L: ضربه‌ی ویژه<span class="en">WASD move · J / click sword · K bow · Space roll · L special</span></div>
 </div>
 <script src="sfx.js"></script>
 <script src="stages.js"></script>
@@ -304,16 +307,18 @@ function spawn(kind,x,z){const s=STATS[kind],hp=Math.round(s.hp*(kind==='boss'?1
 const wavesOf=n=>[...STAGES[n].waves,['boss']];
 function startWave(n){wave=n;foes=[];shots=[];drops=[];hazards=[];const w=[...wavesOf(stage)[n]];if(n<2)for(let i=0;i<Math.floor((stage+2)/4);i++)w.push(i%2?'pilum':'legion');w.forEach((k,i)=>{const a=(i-(w.length-1)/2)*.35;spawn(k,Math.sin(a)*18,-Math.cos(a)*18)});
   const boss=n===2;$('boss').hidden=!boss;$('waves').textContent=STAGES[stage].icon+' '+fa(stage+1)+'  '+wavesOf(stage).map((_,i)=>i<n?'✅':i===n?(i===2?'👑':'⚔️'):'▫️').join('');
-  if(boss){toast('👑 '+STAGES[stage].boss.name);SFX.roar(1.15-stage*.03)}else SFX.horn();setAmbient(AMBOF[stage])}
+  if(boss){toast('👑 '+STAGES[stage].boss.name+'|'+STAGES[stage].boss.en);SFX.roar(1.15-stage*.03)}else SFX.horn();setAmbient(AMBOF[stage])}
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-let toastT;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)}
+let toastT;/* متن دوزبانه: «فارسی|English» ؛ چند جفت با خط تازه */
+function bi(el,str){el.textContent='';for(const line of str?str.split('\n'):[]){const[f,e]=line.split('|'),d=document.createElement('div');d.textContent=f;if(e){const n=document.createElement('span');n.className='en';n.textContent=e;d.appendChild(n)}el.appendChild(d)}}
+function toast(m){bi($('toast'),m);$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)}
 const unlocked=()=>{try{return clamp(+localStorage.getItem('surena-stage')||0,0,9)}catch(e){return 0}};
 const unlock=n=>{try{if(n>unlocked())localStorage.setItem('surena-stage',n)}catch(e){}};
 function begin(st,w=0){audio();ending=null;helmFly=null;$('fade').style.opacity=0;$('screen').classList.remove('low');loadStage(st);hero=newHero();hero.rage=w===2?50:0;camYaw=0;fx=[];waveT=0;startWave(w);mode='play';$('screen').hidden=true;$('hud').hidden=false}
-function screen(icon,title,btn,fn,sub=''){mode='ui';keys={};joy=[0,0];$('knob').style.transform='';$('icon').textContent=icon;$('title').textContent=title;$('sub').textContent=sub;$('chips').hidden=true;$('go').textContent=btn;$('go').onclick=fn;$('screen').hidden=false;$('keys').hidden=title!=='سورنا'&&title!=='⏸'}
-function intro(n){audio();setAmbient(AMBOF[n]);const[ic,nm]=POWERS[n];screen(ic,STAGES[n].icon,'▶',()=>begin(n),'مرحله‌ی '+fa(n+1)+': '+STAGES[n].name+' — قدرت تازه: '+nm)}
+function screen(icon,title,btn,fn,sub=''){mode='ui';keys={};joy=[0,0];$('knob').style.transform='';$('icon').textContent=icon;bi($('title'),title);bi($('sub'),sub);$('chips').hidden=true;$('go').textContent=btn;$('go').onclick=fn;$('screen').hidden=false;$('keys').hidden=!title.startsWith('سورنا')&&title!=='⏸'}
+function intro(n){audio();setAmbient(AMBOF[n]);const[ic,nm]=POWERS[n];screen(ic,STAGES[n].icon,'▶',()=>begin(n),'مرحله‌ی '+fa(n+1)+': '+STAGES[n].name+'|Stage '+(n+1)+': '+STAGES[n].en+'\nقدرت تازه: '+nm+'|New power: '+POWERS[n][2])}
 function showMenu(){const max=unlocked();let sel=max;$('screen').classList.remove('low');$('fade').style.opacity=0;loadStage(sel);hero=newHero();hero.face=0;foes=[];fx=[];
-  screen('🏹 ⚔️ 🛡️','سورنا','▶',()=>intro(sel));mode='menu';$('hud').hidden=true;const c=$('chips');c.hidden=false;c.innerHTML='';
+  screen('🏹 ⚔️ 🛡️','سورنا|Surena','▶',()=>intro(sel));mode='menu';$('hud').hidden=true;const c=$('chips');c.hidden=false;c.innerHTML='';
   STAGES.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=(i>max?'🔒':[...s.icon][0]+(s.icon.startsWith('🏜')||s.icon.startsWith('🏛')||s.icon.startsWith('⛰')||s.icon.startsWith('❄')||s.icon.startsWith('🌪')||s.icon.startsWith('🌧')?'\uFE0F':''))+'<br>'+fa(i+1);b.disabled=i>max;b.setAttribute('aria-label',s.name);b.className=i===sel?'sel':'';
     b.onclick=()=>{sel=i;loadStage(i);[...c.children].forEach((x,j)=>x.className=j===i?'sel':'')};c.appendChild(b)})}
 
@@ -350,7 +355,7 @@ function keepIn(a){for(const[sx,sz,r]of solids){const dx=a.x-sx,dz=a.z-sz,d=Math
 const HITS=[{dur:.42,at:.18,dmg:17},{dur:.4,at:.17,dmg:19},{dur:.62,at:.3,dmg:34}];
 function updateHero(dt){
   const h=hero;h.t+=dt;h.inv-=dt;h.bowCd-=dt;h.flash-=dt;h.move=0;
-  if(h.state==='dead'){if(h.t>1.8)screen('🛡️ 💔','دوباره','↻',()=>begin(stage,wave));return}
+  if(h.state==='dead'){if(h.t>1.8)screen('🛡️ 💔','دوباره|Try again','↻',()=>begin(stage,wave));return}
   const v=input(),l=Math.hypot(...v);
   if(h.state==='idle'&&l>.12){h.face+=angDiff(Math.atan2(v[0],v[1]),h.face)*Math.min(1,dt*14);h.x+=v[0]*P.speed*dt;h.z+=v[1]*P.speed*dt;h.walk+=dt*11*l;h.move=l;taught.move=1;if(Math.random()<dt*9)burst(h.x,.1,h.z,1,'dust',1)}
   if(h.state==='atk'){const a=HITS[h.combo];
@@ -411,7 +416,7 @@ function update(dt){
   shots=shots.filter(s=>!s.gone);
   for(const p of drops){p.t+=dt;if(Math.hypot(hero.x-p.x,hero.z-p.z)<1.3&&hero.hp<MAXHP){hero.hp=Math.min(MAXHP,hero.hp+35);p.gone=1;SFX.coin()}}drops=drops.filter(p=>!p.gone);
   if(foes.every(f=>f.state==='dead')){waveT+=dt;
-    if(waveT>2.2){waveT=0;if(wave<2){hero.hp=Math.min(MAXHP,hero.hp+70);startWave(wave+1)}else{unlock(stage+1);screen('🏆 ⭐⭐⭐','پیروزی','▶',()=>intro(stage+1),'مرحله‌ی '+fa(stage+1)+' تمام شد')}}}
+    if(waveT>2.2){waveT=0;if(wave<2){hero.hp=Math.min(MAXHP,hero.hp+70);startWave(wave+1)}else{unlock(stage+1);screen('🏆 ⭐⭐⭐','پیروزی|Victory','▶',()=>intro(stage+1),'مرحله‌ی '+fa(stage+1)+' تمام شد|Stage '+(stage+1)+' complete')}}}
   /* آهنگ طبل */
   drumT-=dt;if(drumT<=0){drumT=(wave===2?.24:.32)-stage*.004;const p=beat++%8;if(p===0||p===3||p===6){tone(88,.3,'sine',.22,44,{rev:.3});noise(220,.1,.1,{type:'lowpass'})}if(p===2||p===5)noise(1500,.06,.045,{q:3})}
   footsteps();if(hero.hp<MAXHP*.3&&(beatHeart-=dt)<=0){beatHeart=.85;tone(58,.14,'sine',.5,40);tone(52,.16,'sine',.35,36,{at:.18})}
@@ -551,7 +556,7 @@ $('joy').onpointerdown=e=>{audio();joyId=e.pointerId;$('joy').setPointerCapture(
 $('joy').onpointermove=e=>{if(e.pointerId===joyId)joyMove(e)};
 $('joy').onpointerup=$('joy').onpointercancel=()=>{joyId=null;joy=[0,0];$('knob').style.transform=''};
 
-if(!gl){$('title').textContent='این دستگاه گرافیک سه‌بعدی (WebGL2) ندارد';$('go').hidden=true}
+if(!gl){bi($('title'),'این دستگاه گرافیک سه‌بعدی (WebGL2) ندارد|This device has no 3D graphics (WebGL2)');$('go').hidden=true}
 else{
   hero=newHero();initGL();
   window.claude?.hot?.snapshot(()=>({stage,wave,playing:mode==='play'}));

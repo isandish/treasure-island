@@ -4,39 +4,39 @@ const L3=(a,b)=>[...a,...b];
 const E=(o)=>Object.assign({ground:0xc9995c,ground2:0x6e4a26,snow:0,top:0x1f3372,hor:0xf28c40,sun:[2.15,1.45,.82],sunDir:[-.55,.62,.45],amb:[.24,.30,.50],fog:0xdb8c52,near:28,far:120,
   tree:null,trees:0,rocks:60,rock:0x9c7650,grass:0x9a8a3e,blades:60,mount:null,cap:false,columns:0,camp:false,weather:null,stars:0,water:false},o);
 const STAGES=[
- {icon:'🏜️',name:'دشت حَرّان',env:E({columns:10,camp:true,tree:'palm',trees:5}),
+ {icon:'🏜️',name:'دشت حَرّان',en:"Harran Plain",env:E({columns:10,camp:true,tree:'palm',trees:5}),
   waves:[['legion','legion','legion'],['legion','legion','pilum','pilum']],
-  boss:{name:'فرمانده‌ی لژیون',hp:450,size:1.4,moves:['atk','charge'],look:{armor:0xc4a04a,tunic:0x8a1c10,cape:0xa52a1f,crest:0xd93a20}}},
- {icon:'🌳',name:'جنگل هیرکانی',env:E({ground:0x4f7a2c,ground2:0x3a2c14,top:0x3b6fa8,hor:0xbcd6c0,sun:[1.9,1.75,1.3],fog:0x9dbb9a,near:18,far:75,tree:'leaf',trees:90,rocks:25,rock:0x6f7a62,grass:0x6fa02e,blades:420,weather:'leaf'}),
+  boss:{name:'فرمانده‌ی لژیون',en:"Legion Commander",hp:450,size:1.4,moves:['atk','charge'],look:{armor:0xc4a04a,tunic:0x8a1c10,cape:0xa52a1f,crest:0xd93a20}}},
+ {icon:'🌳',name:'جنگل هیرکانی',en:"Hyrcanian Forest",env:E({ground:0x4f7a2c,ground2:0x3a2c14,top:0x3b6fa8,hor:0xbcd6c0,sun:[1.9,1.75,1.3],fog:0x9dbb9a,near:18,far:75,tree:'leaf',trees:90,rocks:25,rock:0x6f7a62,grass:0x6fa02e,blades:420,weather:'leaf'}),
   waves:[['legion','legion','pilum','pilum'],['legion','legion','legion','centurion']],
-  boss:{name:'شکارچی جنگل',hp:520,size:1.35,moves:['atk','volley','blink'],look:{armor:0x5a6b34,tunic:0x2f4a20,cape:0x1f3a18,crest:0x8fbf3a}}},
- {icon:'⛰️',name:'کوه‌های زاگرس',env:E({ground:0x8a8a4a,ground2:0x6a5230,top:0x2457a8,hor:0xcfe0ee,sun:[2.3,2.0,1.5],fog:0xaebfd0,near:35,far:150,tree:'leaf',trees:28,rocks:110,rock:0x8a7d6c,blades:220,mount:0x7d6f60}),
+  boss:{name:'شکارچی جنگل',en:"Forest Hunter",hp:520,size:1.35,moves:['atk','volley','blink'],look:{armor:0x5a6b34,tunic:0x2f4a20,cape:0x1f3a18,crest:0x8fbf3a}}},
+ {icon:'⛰️',name:'کوه‌های زاگرس',en:"Zagros Mountains",env:E({ground:0x8a8a4a,ground2:0x6a5230,top:0x2457a8,hor:0xcfe0ee,sun:[2.3,2.0,1.5],fog:0xaebfd0,near:35,far:150,tree:'leaf',trees:28,rocks:110,rock:0x8a7d6c,blades:220,mount:0x7d6f60}),
   waves:[['legion','pilum','pilum','pilum'],['centurion','centurion','legion','legion']],
-  boss:{name:'سنگ‌انداز کوهستان',hp:600,size:1.65,moves:['atk','rocks','slam'],look:{armor:0x7a6a58,tunic:0x5a4030,cape:0x4a3a2a,crest:0xb0a090}}},
- {icon:'❄️',name:'برف البرز',env:E({ground:0xe6edf5,ground2:0x9fb2c8,snow:.9,top:0x4a6a96,hor:0xdde6f0,sun:[1.45,1.5,1.65],amb:[.30,.38,.55],fog:0xc6d4e4,near:22,far:95,tree:'pine',trees:35,rocks:60,rock:0x8792a0,blades:30,mount:0x6f7f95,cap:true,weather:'snow'}),
+  boss:{name:'سنگ‌انداز کوهستان',en:"Mountain Stone Thrower",hp:600,size:1.65,moves:['atk','rocks','slam'],look:{armor:0x7a6a58,tunic:0x5a4030,cape:0x4a3a2a,crest:0xb0a090}}},
+ {icon:'❄️',name:'برف البرز',en:"Alborz Snow",env:E({ground:0xe6edf5,ground2:0x9fb2c8,snow:.9,top:0x4a6a96,hor:0xdde6f0,sun:[1.45,1.5,1.65],amb:[.30,.38,.55],fog:0xc6d4e4,near:22,far:95,tree:'pine',trees:35,rocks:60,rock:0x8792a0,blades:30,mount:0x6f7f95,cap:true,weather:'snow'}),
   waves:[['legion','legion','legion','pilum','pilum'],['centurion','centurion','pilum','pilum']],
-  boss:{name:'سردار یخ‌زده',hp:680,size:1.55,moves:['atk','ring','slam'],look:{armor:0xaed4f2,tunic:0x2a5a8a,cape:0x7ec8f0,crest:0xffffff}}},
- {icon:'🌪️',name:'کویر لوت',env:E({ground:0xc4753a,ground2:0x7a3a1c,top:0x9a6a3a,hor:0xe9a860,sun:[2.5,1.7,.9],fog:0xd0955a,near:14,far:70,rocks:90,rock:0xa0603a,blades:10,weather:'sand'}),
+  boss:{name:'سردار یخ‌زده',en:"Frozen General",hp:680,size:1.55,moves:['atk','ring','slam'],look:{armor:0xaed4f2,tunic:0x2a5a8a,cape:0x7ec8f0,crest:0xffffff}}},
+ {icon:'🌪️',name:'کویر لوت',en:"Lut Desert",env:E({ground:0xc4753a,ground2:0x7a3a1c,top:0x9a6a3a,hor:0xe9a860,sun:[2.5,1.7,.9],fog:0xd0955a,near:14,far:70,rocks:90,rock:0xa0603a,blades:10,weather:'sand'}),
   waves:[['legion','legion','legion','legion','pilum'],['centurion','centurion','centurion']],
-  boss:{name:'گلادیاتور کویر',hp:760,size:1.6,moves:['atk','charge3','slam'],look:{armor:0x8a5a2a,tunic:0xb06020,cape:0xd97a20,crest:0x222222}}},
- {icon:'🌧️',name:'باران گیلان',env:E({ground:0x3f6e38,ground2:0x2c2a18,top:0x39485a,hor:0x93a4ae,sun:[.9,1.0,1.1],amb:[.35,.42,.52],fog:0x7f929c,near:16,far:70,tree:'leaf',trees:55,rocks:30,rock:0x5a6460,grass:0x5f9a40,blades:380,weather:'rain',water:true}),
+  boss:{name:'گلادیاتور کویر',en:"Desert Gladiator",hp:760,size:1.6,moves:['atk','charge3','slam'],look:{armor:0x8a5a2a,tunic:0xb06020,cape:0xd97a20,crest:0x222222}}},
+ {icon:'🌧️',name:'باران گیلان',en:"Gilan Rain",env:E({ground:0x3f6e38,ground2:0x2c2a18,top:0x39485a,hor:0x93a4ae,sun:[.9,1.0,1.1],amb:[.35,.42,.52],fog:0x7f929c,near:16,far:70,tree:'leaf',trees:55,rocks:30,rock:0x5a6460,grass:0x5f9a40,blades:380,weather:'rain',water:true}),
   waves:[['legion','legion','legion','legion','pilum','pilum'],['centurion','centurion','legion','pilum','pilum']],
-  boss:{name:'دیوار سپر',hp:720,size:1.6,guard:true,moves:['atk','charge','ring'],look:{armor:0x3a4a5a,tunic:0x1a2a4a,cape:0x223a6a,crest:0x4aa0ff}}},
- {icon:'🌲❄️',name:'جنگل برفی اردبیل',env:E({ground:0xd5e0e8,ground2:0x6f8a70,snow:.65,top:0x2f4a70,hor:0xb8c8d8,sun:[1.5,1.4,1.4],amb:[.28,.36,.52],fog:0x9fb2c4,near:18,far:80,tree:'pine',trees:100,rocks:40,rock:0x77828c,blades:120,mount:0x5f7088,cap:true,weather:'snow'}),
+  boss:{name:'دیوار سپر',en:"Shield Wall",hp:720,size:1.6,guard:true,moves:['atk','charge','ring'],look:{armor:0x3a4a5a,tunic:0x1a2a4a,cape:0x223a6a,crest:0x4aa0ff}}},
+ {icon:'🌲❄️',name:'جنگل برفی اردبیل',en:"Ardabil Snow Forest",env:E({ground:0xd5e0e8,ground2:0x6f8a70,snow:.65,top:0x2f4a70,hor:0xb8c8d8,sun:[1.5,1.4,1.4],amb:[.28,.36,.52],fog:0x9fb2c4,near:18,far:80,tree:'pine',trees:100,rocks:40,rock:0x77828c,blades:120,mount:0x5f7088,cap:true,weather:'snow'}),
   waves:[['centurion','legion','legion','pilum','pilum','pilum'],['centurion','centurion','centurion','pilum','pilum']],
-  boss:{name:'فرمانده‌ی هزار نفر',hp:860,size:1.55,moves:['atk','summon','volley','charge'],look:{armor:0xd8d8e0,tunic:0x5a1a2a,cape:0x8a1a3a,crest:0xffd23a}}},
- {icon:'🌙',name:'شب کاشان',env:E({ground:0x8a6a48,ground2:0x3a2a22,top:0x050a22,hor:0x2a3a6a,sun:[.85,1.05,1.7],amb:[.16,.22,.45],fog:0x1c2648,near:20,far:80,columns:12,tree:'palm',trees:14,rocks:45,rock:0x5a5262,stars:1,weather:'firefly'}),
+  boss:{name:'فرمانده‌ی هزار نفر',en:"Commander of a Thousand",hp:860,size:1.55,moves:['atk','summon','volley','charge'],look:{armor:0xd8d8e0,tunic:0x5a1a2a,cape:0x8a1a3a,crest:0xffd23a}}},
+ {icon:'🌙',name:'شب کاشان',en:"Kashan Night",env:E({ground:0x8a6a48,ground2:0x3a2a22,top:0x050a22,hor:0x2a3a6a,sun:[.85,1.05,1.7],amb:[.16,.22,.45],fog:0x1c2648,near:20,far:80,columns:12,tree:'palm',trees:14,rocks:45,rock:0x5a5262,stars:1,weather:'firefly'}),
   waves:[['legion','legion','legion','centurion','pilum','pilum'],['centurion','centurion','centurion','legion','legion']],
-  boss:{name:'سایه‌ی سزار',hp:900,size:1.5,moves:['atk','blink','volley','ring'],look:{armor:0x2a2440,tunic:0x120c24,cape:0x3a1a6a,crest:0xb06aff}}},
- {icon:'🌋',name:'دامنه‌ی دماوند',env:E({ground:0x5a4640,ground2:0x241814,top:0x2a1428,hor:0xc0503a,sun:[2.0,1.0,.65],amb:[.30,.22,.34],fog:0x6a3030,near:22,far:100,rocks:130,rock:0x3f3432,blades:20,mount:0x4a3438,cap:true,weather:'ember'}),
+  boss:{name:'سایه‌ی سزار',en:"Caesar's Shadow",hp:900,size:1.5,moves:['atk','blink','volley','ring'],look:{armor:0x2a2440,tunic:0x120c24,cape:0x3a1a6a,crest:0xb06aff}}},
+ {icon:'🌋',name:'دامنه‌ی دماوند',en:"Damavand Slopes",env:E({ground:0x5a4640,ground2:0x241814,top:0x2a1428,hor:0xc0503a,sun:[2.0,1.0,.65],amb:[.30,.22,.34],fog:0x6a3030,near:22,far:100,rocks:130,rock:0x3f3432,blades:20,mount:0x4a3438,cap:true,weather:'ember'}),
   waves:[['centurion','centurion','pilum','pilum','pilum','legion'],['centurion','centurion','centurion','centurion','pilum']],
-  boss:{name:'آتش‌افروز',hp:1050,size:1.75,moves:['atk','fire','rocks','charge'],look:{armor:0x8a2a10,tunic:0x2a0c08,cape:0xff5a1a,crest:0xffa21a}}},
- {icon:'🏛️',name:'تخت جمشید',env:E({ground:0xcdb98c,ground2:0x8a7450,top:0x2a4a90,hor:0xf6b060,sun:[2.3,1.7,1.05],fog:0xe0a870,near:35,far:150,columns:14,camp:true,rocks:30,blades:20,mount:0x9a7458}),
+  boss:{name:'آتش‌افروز',en:"Fire Starter",hp:1050,size:1.75,moves:['atk','fire','rocks','charge'],look:{armor:0x8a2a10,tunic:0x2a0c08,cape:0xff5a1a,crest:0xffa21a}}},
+ {icon:'🏛️',name:'تخت جمشید',en:"Persepolis",env:E({ground:0xcdb98c,ground2:0x8a7450,top:0x2a4a90,hor:0xf6b060,sun:[2.3,1.7,1.05],fog:0xe0a870,near:35,far:150,columns:14,camp:true,rocks:30,blades:20,mount:0x9a7458}),
   waves:[['centurion','centurion','legion','legion','pilum','pilum'],['centurion','centurion','centurion','centurion','pilum','pilum']],
-  boss:{name:'کراسوس',hp:1500,size:1.8,moves:['atk','charge3','slam','volley','ring','rocks','summon'],look:{armor:0xe0b33c,tunic:0x4a1466,cape:0x7a1030,crest:0x9b2c8a}}},
+  boss:{name:'کراسوس',en:"Crassus",hp:1500,size:1.8,moves:['atk','charge3','slam','volley','ring','rocks','summon'],look:{armor:0xe0b33c,tunic:0x4a1466,cape:0x7a1030,crest:0x9b2c8a}}},
 ];
 /* قدرتی که با ورود به هر مرحله به سورنا می‌رسد */
-const POWERS=[['⚔️','شمشیر و کمان'],['🏹🏹🏹','کمان سه‌تیر'],['🛡️','زره پولادین'],['🔥⚔️','شمشیر آتشین'],['💨💨','چابکی باد'],['💥🏹','تیر انفجاری'],['🗡️✨','شمشیر بلند زرین'],['🌪️🌪️','گردباد بزرگ'],['🐂🔨','گرز گاوسر'],['☀️⚔️','تیغ خورشید']];
+const POWERS=[['⚔️','شمشیر و کمان',"Sword and bow"],['🏹🏹🏹','کمان سه‌تیر',"Triple-arrow bow"],['🛡️','زره پولادین',"Steel armor"],['🔥⚔️','شمشیر آتشین',"Flaming sword"],['💨💨','چابکی باد',"Swiftness of the wind"],['💥🏹','تیر انفجاری',"Exploding arrow"],['🗡️✨','شمشیر بلند زرین',"Golden longsword"],['🌪️🌪️','گردباد بزرگ',"Great whirlwind"],['🐂🔨','گرز گاوسر',"Ox-head mace"],['☀️⚔️','تیغ خورشید',"Sun blade"]];
 const perks=n=>({dmg:1+n*.14,maxhp:150+n*18,arrows:n>=1?3:1,armor:n>=2?.52:.65,fire:n>=3,speed:n>=4?8.4:7,boom:n>=5,reach:n>=6?.7:0,spin:n>=7?6:4.2,mace:n===8,light:n>=9});
 
 /* ---------- محیط ---------- */
@@ -147,7 +147,7 @@ function updateEnding(dt){
     $('fade').style.opacity=clamp(1-(e.t-6.2)/1.2,0,1);h.t+=dt;b.t=Math.max(b.t,1);
     danceMusic(dt);
     if(Math.random()<dt*14)fx.push({part:['petalR','petalG','bit'][Math.random()*3|0],x:(Math.random()-.5)*14,y:8,z:(Math.random()-.5)*8+2,vx:(Math.random()-.5),vy:-1.5,vz:0,life:5,g:0});
-    if(e.t>16&&!e.done){e.done=true;screen('👑 ⭐⭐⭐','پیروزی ایران','↻',()=>{ending=null;$('fade').style.opacity=0;showMenu()});mode='ending';$('screen').classList.add('low')}
+    if(e.t>16&&!e.done){e.done=true;screen('👑 ⭐⭐⭐','پیروزی ایران|Victory of Iran','↻',()=>{ending=null;$('fade').style.opacity=0;showMenu()});mode='ending';$('screen').classList.add('low')}
   }
 }
 function toPalace(){
